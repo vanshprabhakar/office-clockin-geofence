@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin: Setup Office Geofence</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; text-align: center; padding-top: 50px; background: #2c3e50; color: white;}
+        .card { background: #34495e; padding: 30px; border-radius: 12px; display: inline-block; max-width: 400px; width: 90%; }
+        button { background: #e74c3c; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 7px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 15px; }
+        button:hover { background: #c0392b; }
+        .alert { margin-top: 20px; padding: 12px; border-radius: 6px; font-weight: 500; display: none; }
+        .success { background: #ecfdf5; color: #065f46; }
+        .error { background: #fef2f2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>⚙️ Admin Setup</h2>
+    <p>Stand in the center of the office and click below to lock in the official GPS coordinates.</p>
+    
+    <button onclick="setOfficeLocation()">📍 Lock Current Location as Office</button>
+    
+    <div id="statusBox" class="alert"></div>
+</div>
+
+<script>
+    async function setOfficeLocation() {
+        const statusBox = document.getElementById("statusBox");
+        statusBox.style.display = "none";
+
+        if (!navigator.geolocation) {
+            showStatus("Browser does not support location tracking.", false);
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(async (position) => {
+            try {
+                const response = await fetch("/api/set-office", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        admin_token: "super-secret-admin-key", // In real life, use session cookies/JWT
+                        office_lat: position.coords.latitude,
+                        office_lng: position.coords.longitude
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus(`✅ ${data.message}`, true);
+                } else {
+                    showStatus(`❌ ${data.detail || "Setup failed."}`, false);
+                }
+            } catch (err) {
+                showStatus("❌ System connection error.", false);
+            }
+        }, (error) => {
+            showStatus(`❌ Location Error: ${error.message}`, false);
+        }, { enableHighAccuracy: true, timeout: 6000 });
+    }
+
+    function showStatus(msg, isSuccess) {
+        const statusBox = document.getElementById("statusBox");
+        statusBox.className = isSuccess ? "alert success" : "alert error";
+        statusBox.innerText = msg;
+        statusBox.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
