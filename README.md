@@ -53,6 +53,4 @@ uvicorn main:app --reload
 
 ## Support
 
-If you need help, please contact: `YOUR_GITHUB_EMAIL_HERE`
-
-> Replace the support email above with your GitHub email address.
+If you need help, please contact: `vanshprabhakar27@gmail.com`
