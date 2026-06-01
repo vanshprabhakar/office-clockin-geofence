@@ -1,0 +1,12 @@
+name = "geoip-office-clockin-js"
+main = "src/worker.js"
+compatibility_date = "2026-06-01"
+type = "javascript"
+
+kv_namespaces = [
+  { binding = "OFFICE_LOCATIONS", id = "YOUR_KV_NAMESPACE_ID", preview_id = "YOUR_KV_NAMESPACE_PREVIEW_ID" }
+]
+
+[dev]
+ip = "127.0.0.1"
+port = 8787
